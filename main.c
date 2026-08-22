@@ -104,6 +104,7 @@ typedef enum {
     STR_SET_DIRECTION,
     STR_SET_AUTOCROP,
     STR_SET_LANGUAGE,
+    STR_SET_ANALOG,
     STR_SETTINGS_FOOTER,
     STR_FIT_WIDTH,
     STR_FIT_SCREEN,
@@ -115,6 +116,8 @@ typedef enum {
     STR_DIR_WESTERN,
     STR_CROP_ON,
     STR_CROP_OFF,
+    STR_ON,
+    STR_OFF,
     STR_COUNT
 } StringId;
 
@@ -150,6 +153,7 @@ static const char *const strings[LANG_COUNT][STR_COUNT] = {
         [STR_SET_DIRECTION]   = "Direction:",
         [STR_SET_AUTOCROP]    = "Auto-Crop:",
         [STR_SET_LANGUAGE]    = "Language:",
+        [STR_SET_ANALOG]      = "Analog:",
         [STR_SETTINGS_FOOTER] = "[LEFT/RIGHT] Change  |  [START] Close",
         [STR_FIT_WIDTH]       = "Fit Width",
         [STR_FIT_SCREEN]      = "Fit Screen",
@@ -161,6 +165,8 @@ static const char *const strings[LANG_COUNT][STR_COUNT] = {
         [STR_DIR_WESTERN]     = "Western (L->R)",
         [STR_CROP_ON]         = "Enabled (Cut Margin)",
         [STR_CROP_OFF]        = "Disabled (Full Scans)",
+        [STR_ON]              = "On",
+        [STR_OFF]             = "Off",
     },
     [LANG_PT_BR] = {
         [STR_LANG_NAME]       = "Portugu\u00eas",
@@ -191,6 +197,7 @@ static const char *const strings[LANG_COUNT][STR_COUNT] = {
         [STR_SET_DIRECTION]   = "Dire\u00e7\u00e3o:",
         [STR_SET_AUTOCROP]    = "Recorte:",
         [STR_SET_LANGUAGE]    = "Idioma:",
+        [STR_SET_ANALOG]      = "Anal\u00f3gico:",
         [STR_SETTINGS_FOOTER] = "[ESQ/DIR] Alterar  |  [START] Fechar",
         [STR_FIT_WIDTH]       = "Ajustar Largura",
         [STR_FIT_SCREEN]      = "Ajustar Tela",
@@ -202,6 +209,8 @@ static const char *const strings[LANG_COUNT][STR_COUNT] = {
         [STR_DIR_WESTERN]     = "Ocidental (E->D)",
         [STR_CROP_ON]         = "Ativado (Corta Margem)",
         [STR_CROP_OFF]        = "Desativado (Scan Completo)",
+        [STR_ON]              = "Ligado",
+        [STR_OFF]             = "Desligado",
     },
 };
 
@@ -247,9 +256,10 @@ typedef struct {
     ReadDirection read_direction;
     int auto_crop;
     Language language;
+    int analog_scroll;
 } Settings;
 
-#define SETTINGS_ITEM_COUNT 5
+#define SETTINGS_ITEM_COUNT 6
 
 MangaSeries library[MAX_SERIES];
 int series_count = 0;
@@ -270,7 +280,8 @@ Settings config = {
     .bg_mode = BG_AUTO,
     .read_direction = READ_MANGA_RTL,
     .auto_crop = 0,
-    .language = LANG_EN
+    .language = LANG_EN,
+    .analog_scroll = 1
 };
 
 /* String lookup with fallback. A language that has not caught up with a
@@ -295,12 +306,30 @@ static const char *tr(StringId id) {
 int lib_selected_index = 0;
 int chapter_selected_index = 0;
 int scroll_y = 0;
+
+/* Resting position of the analog stick, sampled at startup. Worn PSP-1000
+   sticks sit off-centre, and assuming a fixed 128 makes those consoles
+   scroll on their own. */
+unsigned char analog_center_x = 128;
+unsigned char analog_center_y = 128;
+
+/* Measured from the calibrated centre, not from 128, so this can be
+   generous without making a healthy stick feel unresponsive. */
+#define ANALOG_DEADZONE 40
+
+/* A worn stick twitches past the deadzone for a frame or two when the
+   console is jostled; a deliberate push lasts far longer. Requiring the
+   deflection to hold filters the former without dulling the latter.
+   3 frames at the loop's 10ms tick is ~30ms of added latency. */
+#define ANALOG_HOLD_FRAMES 3
+int analog_hold = 0;
 int current_buffer = 0;
 
 int show_help_modal = 0;
 int show_settings_modal = 0;
 int settings_cursor = 0;
 int hud_display_frames = 0;
+int status_refresh_ticks = 0;
 
 int is_magnified = 0;
 int mag_offset_x = 0;
@@ -826,15 +855,21 @@ void load_settings(void) {
     SceUID fd = sceIoOpen(settings_path, PSP_O_RDONLY, 0777);
     if (fd < 0) return;
 
-    char buf[64];
+    char buf[128];
     int bytes_read = sceIoRead(fd, buf, sizeof(buf) - 1);
     sceIoClose(fd);
     if (bytes_read <= 0) return;
     buf[bytes_read] = '\0';
 
-    int lang = 0;
-    if (sscanf(buf, "LANG=%d", &lang) == 1) {
-        if (lang >= 0 && lang < LANG_COUNT) config.language = (Language)lang;
+    char *line = strtok(buf, "\n");
+    while (line) {
+        int v = 0;
+        if (sscanf(line, "LANG=%d", &v) == 1) {
+            if (v >= 0 && v < LANG_COUNT) config.language = (Language)v;
+        } else if (sscanf(line, "ANALOG=%d", &v) == 1) {
+            config.analog_scroll = v ? 1 : 0;
+        }
+        line = strtok(NULL, "\n");
     }
 }
 
@@ -842,8 +877,9 @@ void save_settings(void) {
     SceUID fd = sceIoOpen(settings_path, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
     if (fd < 0) return;
 
-    char buf[64];
-    int n = snprintf(buf, sizeof(buf), "LANG=%d\n", (int)config.language);
+    char buf[128];
+    int n = snprintf(buf, sizeof(buf), "LANG=%d\nANALOG=%d\n",
+                     (int)config.language, config.analog_scroll);
     if (n > 0) sceIoWrite(fd, buf, n);
     sceIoClose(fd);
 }
@@ -862,10 +898,37 @@ int callback_thread(SceSize args, void *argp) {
 }
 
 void setup_callbacks(void) {
-    int thid = sceKernelCreateThread("update_thread", callback_thread, 0x11, 0xFA0, 0, 0);
+    /* exit_callback() runs on this thread and calls save_current_progress(),
+       whose locals (2048 + 2048 + 544 + 128) come to ~4.8KB. The original
+       0xFA0 stack is 4KB, so pressing HOME overflowed it inside a system
+       callback: survivable on a PSP-3000, powers off a PSP-1000. */
+    int thid = sceKernelCreateThread("update_thread", callback_thread, 0x11, 0x4000, 0, 0);
     if (thid >= 0) {
         sceKernelStartThread(thid, 0, 0);
     }
+}
+
+/* Averages a few reads of the stick at rest and treats that as centre.
+   Costs ~64ms at startup. */
+void calibrate_analog(void) {
+    const int samples = 16;
+    SceCtrlData pad;
+    int sum_x = 0, sum_y = 0;
+
+    for (int i = 0; i < samples; i++) {
+        sceCtrlReadBufferPositive(&pad, 1);
+        sum_x += pad.Lx;
+        sum_y += pad.Ly;
+        sceKernelDelayThread(4000);
+    }
+
+    int cx = sum_x / samples;
+    int cy = sum_y / samples;
+
+    /* A reading this far out means the stick is being held while the app
+       boots. Calibrating to that would be worse than not calibrating. */
+    if (cx > 80 && cx < 176) analog_center_x = (unsigned char)cx;
+    if (cy > 80 && cy < 176) analog_center_y = (unsigned char)cy;
 }
 
 int is_cbz_file(const char *name) {
@@ -1243,6 +1306,106 @@ int load_cbz_metadata(const char *full_path) {
     return 0;
 }
 
+/* Widest source the reader can actually use. Fit-width maps the page
+   across 480px and the magnifier adds 1.25x on top, so source pixels
+   beyond this are decoded and then discarded by the scaler. */
+#define PAGE_TARGET_WIDTH 640
+
+/* Ceiling on the decoded RGBA buffer, for very tall pages where width
+   alone is not a good proxy for cost. A PSP-1000 has ~24MB reachable by
+   homebrew and the compressed page, the inflated copy and libjpeg's
+   working set all have to fit alongside this. */
+#define PAGE_MAX_PIXELS 1500000
+
+static int is_jpeg_data(const unsigned char *d, int n) {
+    return (n >= 2 && d[0] == 0xFF && d[1] == 0xD8);
+}
+
+/* Decodes a JPEG page already in memory, downscaled by libjpeg during
+   decoding rather than after, so the full-size buffer never has to exist.
+   Mirrors what decode_jpeg_scaled_thumbnail() does for covers, but picks
+   the divisor from the source dimensions instead of a fixed 8. */
+static int decode_jpeg_page_scaled(unsigned char *data, int size, TextureImage *out) {
+    struct jpeg_decompress_struct cinfo;
+    struct my_error_mgr jerr;
+    unsigned int  *volatile pixels = NULL;
+    unsigned char *volatile row = NULL;
+
+    cinfo.err = jpeg_std_error(&jerr.pub);
+    jerr.pub.error_exit = my_error_exit;
+
+    if (setjmp(jerr.setjmp_buffer)) {
+        free((void *)pixels);
+        free((void *)row);
+        jpeg_destroy_decompress(&cinfo);
+        return 0;
+    }
+
+    jpeg_create_decompress(&cinfo);
+    jpeg_mem_src(&cinfo, data, size);
+    jpeg_read_header(&cinfo, TRUE);
+
+    /* libjpeg scales by num/8. Take the largest num (least reduction)
+       that satisfies the width target, then step it down until the
+       buffer also fits the pixel budget. */
+    int num = 8;
+    if (cinfo.image_width > PAGE_TARGET_WIDTH) {
+        num = (int)((8 * PAGE_TARGET_WIDTH + cinfo.image_width - 1) / cinfo.image_width);
+        if (num < 1) num = 1;
+        if (num > 8) num = 8;
+    }
+    while (num > 1) {
+        long w = ((long)cinfo.image_width  * num + 7) / 8;
+        long h = ((long)cinfo.image_height * num + 7) / 8;
+        if (w * h <= PAGE_MAX_PIXELS) break;
+        num--;
+    }
+
+    cinfo.scale_num = num;
+    cinfo.scale_denom = 8;
+    cinfo.out_color_space = JCS_RGB;
+
+    jpeg_start_decompress(&cinfo);
+
+    int w = (int)cinfo.output_width;
+    int h = (int)cinfo.output_height;
+
+    pixels = (unsigned int *)malloc((size_t)w * (size_t)h * 4);
+    row    = (unsigned char *)malloc((size_t)w * 3);
+    if (!pixels || !row) {
+        free((void *)pixels);
+        free((void *)row);
+        jpeg_destroy_decompress(&cinfo);
+        return 0;
+    }
+
+    unsigned int  *px  = (unsigned int *)pixels;
+    unsigned char *buf = (unsigned char *)row;
+
+    while (cinfo.output_scanline < cinfo.output_height) {
+        unsigned int y = cinfo.output_scanline;
+        jpeg_read_scanlines(&cinfo, &buf, 1);
+
+        unsigned int *dst = px + (size_t)y * (size_t)w;
+        for (int x = 0; x < w; x++) {
+            unsigned int r = buf[x * 3 + 0];
+            unsigned int g = buf[x * 3 + 1];
+            unsigned int b = buf[x * 3 + 2];
+            dst[x] = (0xFFu << 24) | (b << 16) | (g << 8) | r;
+        }
+    }
+
+    jpeg_finish_decompress(&cinfo);
+    jpeg_destroy_decompress(&cinfo);
+    free(buf);
+
+    out->data = (unsigned char *)px;
+    out->width = w;
+    out->height = h;
+    out->channels = 4;
+    return 1;
+}
+
 int load_current_page(void) {
     if (current_image.data) {
         stbi_image_free(current_image.data);
@@ -1313,10 +1476,16 @@ int load_current_page(void) {
         return 0;
     }
 
-    current_image.data = stbi_load_from_memory(raw_image_data, raw_image_size, 
-                                              &current_image.width, 
-                                              &current_image.height, 
-                                              &current_image.channels, 4);
+    /* JPEG pages go through libjpeg so they can be downscaled while
+       decoding. PNG stays on stb, which has no subsampling equivalent —
+       a large PNG page can still exhaust memory on a PSP-1000. */
+    if (!is_jpeg_data(raw_image_data, raw_image_size) ||
+        !decode_jpeg_page_scaled(raw_image_data, raw_image_size, &current_image)) {
+        current_image.data = stbi_load_from_memory(raw_image_data, raw_image_size, 
+                                                  &current_image.width, 
+                                                  &current_image.height, 
+                                                  &current_image.channels, 4);
+    }
     free(raw_image_data);
 
     if (current_image.data) {
@@ -1340,7 +1509,17 @@ void draw_snes_statusbar(unsigned int *vram, const char *title) {
     int bat_time = scePowerGetBatteryLifeTime();
 
     char stat_str[64];
-    if (bat_time >= 0) {
+    if (bat_percent < 0 || bat_percent > 100) {
+        /* scePower returns a negative error code when no battery pack is
+           present, which the previous code printed verbatim as a
+           percentage. Running from the AC adapter with the pack removed
+           is the usual way to hit this. */
+        snprintf(stat_str, sizeof(stat_str), "%02d:%02d %s",
+                 time.hour, time.minute, scePowerIsPowerOnline() ? "AC" : "Bat:--");
+    } else if (scePowerIsBatteryCharging()) {
+        snprintf(stat_str, sizeof(stat_str), "%02d:%02d Bat:%d%% CHG",
+                 time.hour, time.minute, bat_percent);
+    } else if (bat_time >= 0) {
         snprintf(stat_str, sizeof(stat_str), "%02d:%02d Bat:%d%%(%02dh%02dm)", 
                  time.hour, time.minute, bat_percent, bat_time / 60, bat_time % 60);
     } else {
@@ -1384,7 +1563,7 @@ void render_help_modal(unsigned int *vram) {
 
 void render_settings_modal(unsigned int *vram) {
     int modal_w = 440;
-    int modal_h = 197;
+    int modal_h = 219;
     int modal_x = (SCREEN_WIDTH - modal_w) / 2;
     int modal_y = (SCREEN_HEIGHT - modal_h) / 2;
 
@@ -1406,10 +1585,11 @@ void render_settings_modal(unsigned int *vram) {
     values[2] = (config.read_direction == READ_MANGA_RTL) ? T(STR_DIR_MANGA) : T(STR_DIR_WESTERN);
     values[3] = config.auto_crop ? T(STR_CROP_ON) : T(STR_CROP_OFF);
     values[4] = T(STR_LANG_NAME);
+    values[5] = config.analog_scroll ? T(STR_ON) : T(STR_OFF);
 
     const char *labels[SETTINGS_ITEM_COUNT] = {
         T(STR_SET_VIEWMODE), T(STR_SET_BACKGROUND), T(STR_SET_DIRECTION),
-        T(STR_SET_AUTOCROP), T(STR_SET_LANGUAGE)
+        T(STR_SET_AUTOCROP), T(STR_SET_LANGUAGE), T(STR_SET_ANALOG)
     };
 
     /* Value column sits past the longest label in the active language,
@@ -1435,7 +1615,7 @@ void render_settings_modal(unsigned int *vram) {
         draw_text(vram, value_x, y, buf, color);
     }
 
-    draw_text_centered(vram, modal_x + modal_w / 2, modal_y + 170, T(STR_SETTINGS_FOOTER), 0xFFAAAAAA);
+    draw_text_centered(vram, modal_x + modal_w / 2, modal_y + 192, T(STR_SETTINGS_FOOTER), 0xFFAAAAAA);
 }
 
 void render_library_screen(unsigned int *vram) {
@@ -1764,6 +1944,7 @@ int main(int argc, char *argv[]) {
 
     sceCtrlSetSamplingCycle(0);
     sceCtrlSetSamplingMode(PSP_CTRL_MODE_ANALOG);
+    calibrate_analog();
 
     sceDisplaySetMode(0, SCREEN_WIDTH, SCREEN_HEIGHT);
     sceDisplaySetFrameBuf(VRAM_UNCACHED_0, BUFFER_WIDTH, PSP_DISPLAY_PIXEL_FORMAT_8888, PSP_DISPLAY_SETBUF_NEXTFRAME);
@@ -1920,6 +2101,10 @@ int main(int argc, char *argv[]) {
                         config.language = (config.language + 1) % LANG_COUNT;
                         save_settings();
                     }
+                    else if (settings_cursor == 5) {
+                        config.analog_scroll = !config.analog_scroll;
+                        save_settings();
+                    }
                     needs_redraw = 1;
                 }
                 if (pressed & PSP_CTRL_LEFT) {
@@ -1932,6 +2117,10 @@ int main(int argc, char *argv[]) {
                     else if (settings_cursor == 3) config.auto_crop = !config.auto_crop;
                     else if (settings_cursor == 4) {
                         config.language = (config.language - 1 + LANG_COUNT) % LANG_COUNT;
+                        save_settings();
+                    }
+                    else if (settings_cursor == 5) {
+                        config.analog_scroll = !config.analog_scroll;
                         save_settings();
                     }
                     needs_redraw = 1;
@@ -1983,14 +2172,25 @@ int main(int argc, char *argv[]) {
                     }
                 }
 
-                int analog_x = (int)pad.Lx - 128;
-                int analog_y = (int)pad.Ly - 128;
+                int analog_x = (int)pad.Lx - (int)analog_center_x;
+                int analog_y = (int)pad.Ly - (int)analog_center_y;
+
+                int off_x = (analog_x > ANALOG_DEADZONE || analog_x < -ANALOG_DEADZONE);
+                int off_y = (analog_y > ANALOG_DEADZONE || analog_y < -ANALOG_DEADZONE);
+
+                if (off_x || off_y) {
+                    if (analog_hold < ANALOG_HOLD_FRAMES) analog_hold++;
+                } else {
+                    analog_hold = 0;
+                }
+
+                int analog_live = config.analog_scroll && (analog_hold >= ANALOG_HOLD_FRAMES);
 
                 if (is_magnified) {
-                    if (analog_x > 30 || analog_x < -30) { mag_offset_x += (analog_x * 14) / 128; needs_redraw = 1; }
-                    if (analog_y > 30 || analog_y < -30) { mag_offset_y += (analog_y * 14) / 128; needs_redraw = 1; }
+                    if (analog_live && off_x) { mag_offset_x += (analog_x * 14) / 128; needs_redraw = 1; }
+                    if (analog_live && off_y) { mag_offset_y += (analog_y * 14) / 128; needs_redraw = 1; }
                 } else if (config.view_mode == VIEW_FIT_WIDTH) {
-                    if (analog_y > 30 || analog_y < -30) { scroll_y += (analog_y * 18) / 128; needs_redraw = 1; }
+                    if (analog_live && off_y) { scroll_y += (analog_y * 18) / 128; needs_redraw = 1; }
                     if (pad.Buttons & PSP_CTRL_DOWN) { scroll_y += 16; needs_redraw = 1; }
                     if (pad.Buttons & PSP_CTRL_UP)   { scroll_y -= 16; needs_redraw = 1; }
                 }
@@ -2010,6 +2210,15 @@ int main(int argc, char *argv[]) {
         }
 
         if (state == STATE_READER && hud_display_frames > 0) {
+            needs_redraw = 1;
+        }
+
+        /* The clock and battery sit in the status bar, which is only drawn
+           on the library and detail screens. Redraw is otherwise driven
+           purely by input, so both would sit frozen until the next button
+           press. ~1s at the loop's 10ms tick. */
+        if (state != STATE_READER && ++status_refresh_ticks >= 100) {
+            status_refresh_ticks = 0;
             needs_redraw = 1;
         }
 
