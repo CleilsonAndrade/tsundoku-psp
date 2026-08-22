@@ -249,8 +249,6 @@ typedef struct {
     Language language;
 } Settings;
 
-#define T(id) (strings[config.language][id])
-
 #define SETTINGS_ITEM_COUNT 5
 
 MangaSeries library[MAX_SERIES];
@@ -274,6 +272,25 @@ Settings config = {
     .auto_crop = 0,
     .language = LANG_EN
 };
+
+/* String lookup with fallback. A language that has not caught up with a
+   newly added STR_* entry gets the English text instead of a NULL pointer,
+   so growing the enum can never crash a translation. Returns "" only when
+   the English entry is missing too, which is a coding error, not a
+   translation gap. */
+static const char *tr(StringId id) {
+    if ((unsigned)id >= (unsigned)STR_COUNT) return "";
+
+    const char *s = NULL;
+    if ((unsigned)config.language < (unsigned)LANG_COUNT) {
+        s = strings[config.language][id];
+    }
+    if (!s) s = strings[LANG_EN][id];
+
+    return s ? s : "";
+}
+
+#define T(id) tr(id)
 
 int lib_selected_index = 0;
 int chapter_selected_index = 0;
@@ -1388,7 +1405,7 @@ void render_settings_modal(unsigned int *vram) {
                 (config.bg_mode == BG_FORCE_BLACK) ? T(STR_BG_BLACK) : T(STR_BG_WHITE);
     values[2] = (config.read_direction == READ_MANGA_RTL) ? T(STR_DIR_MANGA) : T(STR_DIR_WESTERN);
     values[3] = config.auto_crop ? T(STR_CROP_ON) : T(STR_CROP_OFF);
-    values[4] = strings[config.language][STR_LANG_NAME];
+    values[4] = T(STR_LANG_NAME);
 
     const char *labels[SETTINGS_ITEM_COUNT] = {
         T(STR_SET_VIEWMODE), T(STR_SET_BACKGROUND), T(STR_SET_DIRECTION),
