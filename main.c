@@ -69,6 +69,142 @@ typedef enum {
     READ_WESTERN_LTR
 } ReadDirection;
 
+typedef enum {
+    LANG_EN = 0,
+    LANG_PT_BR,
+    LANG_COUNT
+} Language;
+
+typedef enum {
+    STR_LANG_NAME,
+    STR_TITLE_LIBRARY,
+    STR_NO_MANGAS,
+    STR_NO_MANGAS_HINT,
+    STR_NO_COVER,
+    STR_OPEN,
+    STR_VIEW,
+    STR_SCAN,
+    STR_RESUME,
+    STR_BROWSE,
+    STR_READ_VOLUME,
+    STR_PARENT_DIR,
+    STR_HELP_TITLE,
+    STR_HELP_ANALOG,
+    STR_HELP_DPAD,
+    STR_HELP_TRIGGERS,
+    STR_HELP_MAGNIFIER,
+    STR_HELP_VIEWMODE,
+    STR_HELP_CLOSE,
+    STR_HELP_START,
+    STR_HELP_SELECT,
+    STR_HELP_FOOTER,
+    STR_SETTINGS_TITLE,
+    STR_SET_VIEWMODE,
+    STR_SET_BACKGROUND,
+    STR_SET_DIRECTION,
+    STR_SET_AUTOCROP,
+    STR_SET_LANGUAGE,
+    STR_SETTINGS_FOOTER,
+    STR_FIT_WIDTH,
+    STR_FIT_SCREEN,
+    STR_ROTATE_90,
+    STR_BG_AUTO,
+    STR_BG_BLACK,
+    STR_BG_WHITE,
+    STR_DIR_MANGA,
+    STR_DIR_WESTERN,
+    STR_CROP_ON,
+    STR_CROP_OFF,
+    STR_COUNT
+} StringId;
+
+/* Source file is UTF-8. Only Latin-1 accented characters used below are
+   present in the font; see font8x8_latin1[] and glyph_for_codepoint(). */
+static const char *const strings[LANG_COUNT][STR_COUNT] = {
+    [LANG_EN] = {
+        [STR_LANG_NAME]       = "English",
+        [STR_TITLE_LIBRARY]   = "[Tsundoku] - Library",
+        [STR_NO_MANGAS]       = "No mangas in: %s",
+        [STR_NO_MANGAS_HINT]  = "Put folders inside with .cbz files",
+        [STR_NO_COVER]        = "NO COVER",
+        [STR_OPEN]            = "Open",
+        [STR_VIEW]            = "View",
+        [STR_SCAN]            = "Scan",
+        [STR_RESUME]          = "Resume",
+        [STR_BROWSE]          = "Browse",
+        [STR_READ_VOLUME]     = "Read Volume",
+        [STR_PARENT_DIR]      = "Parent dir",
+        [STR_HELP_TITLE]      = "COMMANDS GUIDE",
+        [STR_HELP_ANALOG]     = "ANALOG STICK    : 2D Pan (Zoom) / Smooth Scroll",
+        [STR_HELP_DPAD]       = "D-PAD UP/DOWN   : Fast scroll up/down",
+        [STR_HELP_TRIGGERS]   = "L / R TRIGGERS  : Prev / Next page",
+        [STR_HELP_MAGNIFIER]  = "Toggle Magnifier Lens",
+        [STR_HELP_VIEWMODE]   = "Switch View Mode",
+        [STR_HELP_CLOSE]      = "Close Manga",
+        [STR_HELP_START]      = "START           : Settings (Auto-Crop, etc)",
+        [STR_HELP_SELECT]     = "SELECT          : Toggle this Help",
+        [STR_HELP_FOOTER]     = "Press SELECT to close",
+        [STR_SETTINGS_TITLE]  = "SETTINGS MENU",
+        [STR_SET_VIEWMODE]    = "View Mode:",
+        [STR_SET_BACKGROUND]  = "Background:",
+        [STR_SET_DIRECTION]   = "Direction:",
+        [STR_SET_AUTOCROP]    = "Auto-Crop:",
+        [STR_SET_LANGUAGE]    = "Language:",
+        [STR_SETTINGS_FOOTER] = "[LEFT/RIGHT] Change  |  [START] Close",
+        [STR_FIT_WIDTH]       = "Fit Width",
+        [STR_FIT_SCREEN]      = "Fit Screen",
+        [STR_ROTATE_90]       = "Rotate 90",
+        [STR_BG_AUTO]         = "Auto Detect",
+        [STR_BG_BLACK]        = "Force Black",
+        [STR_BG_WHITE]        = "Force White",
+        [STR_DIR_MANGA]       = "Manga (R->L)",
+        [STR_DIR_WESTERN]     = "Western (L->R)",
+        [STR_CROP_ON]         = "Enabled (Cut Margin)",
+        [STR_CROP_OFF]        = "Disabled (Full Scans)",
+    },
+    [LANG_PT_BR] = {
+        [STR_LANG_NAME]       = "Portugu\u00eas",
+        [STR_TITLE_LIBRARY]   = "[Tsundoku] - Biblioteca",
+        [STR_NO_MANGAS]       = "Nenhum mang\u00e1 em: %s",
+        [STR_NO_MANGAS_HINT]  = "Coloque pastas com arquivos .cbz dentro",
+        [STR_NO_COVER]        = "SEM CAPA",
+        [STR_OPEN]            = "Abrir",
+        [STR_VIEW]            = "Modo",
+        [STR_SCAN]            = "Buscar",
+        [STR_RESUME]          = "Retomar",
+        [STR_BROWSE]          = "Navegar",
+        [STR_READ_VOLUME]     = "Ler Volume",
+        [STR_PARENT_DIR]      = "Voltar",
+        [STR_HELP_TITLE]      = "GUIA DE COMANDOS",
+        [STR_HELP_ANALOG]     = "ANAL\u00d3GICO       : Pan 2D (Zoom) / Rolagem Suave",
+        [STR_HELP_DPAD]       = "DIRECIONAL C/B  : Rolagem r\u00e1pida",
+        [STR_HELP_TRIGGERS]   = "GATILHOS L / R  : P\u00e1gina anterior / pr\u00f3xima",
+        [STR_HELP_MAGNIFIER]  = "Alternar Lupa",
+        [STR_HELP_VIEWMODE]   = "Trocar Modo de Exibi\u00e7\u00e3o",
+        [STR_HELP_CLOSE]      = "Fechar Mang\u00e1",
+        [STR_HELP_START]      = "START           : Ajustes (Auto-Recorte, etc)",
+        [STR_HELP_SELECT]     = "SELECT          : Alternar esta Ajuda",
+        [STR_HELP_FOOTER]     = "Pressione SELECT para fechar",
+        [STR_SETTINGS_TITLE]  = "AJUSTES",
+        [STR_SET_VIEWMODE]    = "Exibi\u00e7\u00e3o:",
+        [STR_SET_BACKGROUND]  = "Fundo:",
+        [STR_SET_DIRECTION]   = "Dire\u00e7\u00e3o:",
+        [STR_SET_AUTOCROP]    = "Recorte:",
+        [STR_SET_LANGUAGE]    = "Idioma:",
+        [STR_SETTINGS_FOOTER] = "[ESQ/DIR] Alterar  |  [START] Fechar",
+        [STR_FIT_WIDTH]       = "Ajustar Largura",
+        [STR_FIT_SCREEN]      = "Ajustar Tela",
+        [STR_ROTATE_90]       = "Girar 90",
+        [STR_BG_AUTO]         = "Detectar Auto",
+        [STR_BG_BLACK]        = "For\u00e7ar Preto",
+        [STR_BG_WHITE]        = "For\u00e7ar Branco",
+        [STR_DIR_MANGA]       = "Mang\u00e1 (D->E)",
+        [STR_DIR_WESTERN]     = "Ocidental (E->D)",
+        [STR_CROP_ON]         = "Ativado (Corta Margem)",
+        [STR_CROP_OFF]        = "Desativado (Scan Completo)",
+    },
+};
+
 typedef struct {
     unsigned char *data;
     int width;
@@ -110,7 +246,10 @@ typedef struct {
     BgMode bg_mode;
     ReadDirection read_direction;
     int auto_crop;
+    Language language;
 } Settings;
+
+#define SETTINGS_ITEM_COUNT 5
 
 MangaSeries library[MAX_SERIES];
 int series_count = 0;
@@ -121,6 +260,7 @@ char base_dir[MAX_PATH_LEN] = {0};
 char mangas_dir[MAX_PATH_LEN] = {0};
 char cache_dir[MAX_PATH_LEN] = {0};
 char bookmarks_path[MAX_PATH_LEN] = {0};
+char settings_path[MAX_PATH_LEN] = {0};
 
 AppState state = STATE_LIBRARY;
 LibraryViewMode lib_view = LIB_VIEW_GRID;
@@ -129,8 +269,28 @@ Settings config = {
     .view_mode = VIEW_FIT_WIDTH,
     .bg_mode = BG_AUTO,
     .read_direction = READ_MANGA_RTL,
-    .auto_crop = 0
+    .auto_crop = 0,
+    .language = LANG_EN
 };
+
+/* String lookup with fallback. A language that has not caught up with a
+   newly added STR_* entry gets the English text instead of a NULL pointer,
+   so growing the enum can never crash a translation. Returns "" only when
+   the English entry is missing too, which is a coding error, not a
+   translation gap. */
+static const char *tr(StringId id) {
+    if ((unsigned)id >= (unsigned)STR_COUNT) return "";
+
+    const char *s = NULL;
+    if ((unsigned)config.language < (unsigned)LANG_COUNT) {
+        s = strings[config.language][id];
+    }
+    if (!s) s = strings[LANG_EN][id];
+
+    return s ? s : "";
+}
+
+#define T(id) tr(id)
 
 int lib_selected_index = 0;
 int chapter_selected_index = 0;
@@ -200,6 +360,94 @@ static const unsigned char font8x8_modern[95][8] = {
     {0x76,0xDC,0x00,0x00,0x00,0x00,0x00,0x00}
 };
 
+/* Accented glyphs needed for pt-BR, kept in a side table so the base
+   ASCII font stays byte-identical. At 8x8 there is no room for a
+   two-row accent above a lowercase body (rows 2-6) or above an
+   uppercase body (rows 0-6), so accents are one row and uppercase
+   bodies shift down by one. Marks are told apart by horizontal
+   position: acute right of centre, grave left, circumflex centred,
+   tilde wide and broken. */
+typedef struct {
+    unsigned short codepoint;
+    unsigned char rows[8];
+} Latin1Glyph;
+
+static const Latin1Glyph font8x8_latin1[] = {
+    /* lowercase: one-row mark on row 0, body unchanged on rows 2-6 */
+    { 0x00E1, {0x0C,0x00,0x3C,0x06,0x3E,0x66,0x3B,0x00} }, /* a acute      */
+    { 0x00E0, {0x30,0x00,0x3C,0x06,0x3E,0x66,0x3B,0x00} }, /* a grave      */
+    { 0x00E2, {0x18,0x00,0x3C,0x06,0x3E,0x66,0x3B,0x00} }, /* a circumflex */
+    { 0x00E3, {0x76,0x00,0x3C,0x06,0x3E,0x66,0x3B,0x00} }, /* a tilde      */
+    { 0x00E9, {0x0C,0x00,0x3C,0x66,0x7E,0x60,0x3C,0x00} }, /* e acute      */
+    { 0x00EA, {0x18,0x00,0x3C,0x66,0x7E,0x60,0x3C,0x00} }, /* e circumflex */
+    { 0x00ED, {0x0C,0x00,0x38,0x18,0x18,0x18,0x3C,0x00} }, /* i acute      */
+    { 0x00F3, {0x0C,0x00,0x3C,0x66,0x66,0x66,0x3C,0x00} }, /* o acute      */
+    { 0x00F4, {0x18,0x00,0x3C,0x66,0x66,0x66,0x3C,0x00} }, /* o circumflex */
+    { 0x00F5, {0x76,0x00,0x3C,0x66,0x66,0x66,0x3C,0x00} }, /* o tilde      */
+    { 0x00FA, {0x0C,0x00,0x66,0x66,0x66,0x66,0x3B,0x00} }, /* u acute      */
+    { 0x00E7, {0x00,0x00,0x3C,0x66,0x60,0x66,0x3C,0x18} }, /* c cedilla    */
+    /* uppercase: mark on row 0, body shifted to rows 1-7 */
+    { 0x00C1, {0x0C,0x18,0x3C,0x66,0x66,0x7E,0x66,0x66} }, /* A acute      */
+    { 0x00C0, {0x30,0x18,0x3C,0x66,0x66,0x7E,0x66,0x66} }, /* A grave      */
+    { 0x00C2, {0x18,0x18,0x3C,0x66,0x66,0x7E,0x66,0x66} }, /* A circumflex */
+    { 0x00C3, {0x76,0x18,0x3C,0x66,0x66,0x7E,0x66,0x66} }, /* A tilde      */
+    { 0x00C9, {0x0C,0x7E,0x60,0x60,0x7C,0x60,0x60,0x7E} }, /* E acute      */
+    { 0x00CA, {0x18,0x7E,0x60,0x60,0x7C,0x60,0x60,0x7E} }, /* E circumflex */
+    { 0x00CD, {0x0C,0x3C,0x18,0x18,0x18,0x18,0x18,0x3C} }, /* I acute      */
+    { 0x00D3, {0x0C,0x3C,0x66,0x66,0x66,0x66,0x66,0x3C} }, /* O acute      */
+    { 0x00D4, {0x18,0x3C,0x66,0x66,0x66,0x66,0x66,0x3C} }, /* O circumflex */
+    { 0x00D5, {0x76,0x3C,0x66,0x66,0x66,0x66,0x66,0x3C} }, /* O tilde      */
+    { 0x00DA, {0x0C,0x66,0x66,0x66,0x66,0x66,0x66,0x3C} }, /* U acute      */
+    { 0x00C7, {0x3C,0x66,0x60,0x60,0x60,0x66,0x3C,0x18} }, /* C cedilla    */
+};
+
+#define LATIN1_GLYPH_COUNT ((int)(sizeof(font8x8_latin1) / sizeof(font8x8_latin1[0])))
+
+static const unsigned char *glyph_for_codepoint(unsigned int cp) {
+    if (cp >= 32 && cp <= 126) return font8x8_modern[cp - 32];
+    for (int i = 0; i < LATIN1_GLYPH_COUNT; i++) {
+        if (font8x8_latin1[i].codepoint == cp) return font8x8_latin1[i].rows;
+    }
+    return font8x8_modern['?' - 32];
+}
+
+/* Decodes one UTF-8 sequence, advances *s past it. Only 1- and 2-byte
+   sequences are meaningful here; anything longer is consumed and drawn
+   as '?' rather than desynchronising the rest of the string. */
+static unsigned int utf8_next(const unsigned char **s) {
+    const unsigned char *p = *s;
+    unsigned int c = *p;
+
+    if (c < 0x80) { *s = p + 1; return c; }
+
+    if ((c & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) {
+        *s = p + 2;
+        return ((c & 0x1Fu) << 6) | (p[1] & 0x3Fu);
+    }
+    if ((c & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) {
+        *s = p + 3;
+        return '?';
+    }
+    if ((c & 0xF8) == 0xF0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80 && (p[3] & 0xC0) == 0x80) {
+        *s = p + 4;
+        return '?';
+    }
+
+    *s = p + 1;
+    return '?';
+}
+
+/* Character count, not byte count: needed for centring and right-aligning. */
+int text_len(const char *str) {
+    int n = 0;
+    const unsigned char *p = (const unsigned char *)str;
+    while (*p) {
+        if ((*p & 0xC0) != 0x80) n++;
+        p++;
+    }
+    return n;
+}
+
 static inline unsigned int read_uint32_safe(const unsigned char *p) {
     return (unsigned int)p[0] | ((unsigned int)p[1] << 8) | ((unsigned int)p[2] << 16) | ((unsigned int)p[3] << 24);
 }
@@ -216,9 +464,8 @@ static inline unsigned int convert_rgba_to_abgr(unsigned int pixel) {
     return (a << 24) | (b << 16) | (g << 8) | r;
 }
 
-void draw_char(unsigned int *vram, int x, int y, char c, unsigned int color) {
-    if (c < 32 || c > 126) c = '?';
-    const unsigned char *glyph = font8x8_modern[c - 32];
+void draw_char(unsigned int *vram, int x, int y, unsigned int cp, unsigned int color) {
+    const unsigned char *glyph = glyph_for_codepoint(cp);
 
     for (int cy = 0; cy < 8; cy++) {
         int py = y + cy;
@@ -238,11 +485,15 @@ void draw_char(unsigned int *vram, int x, int y, char c, unsigned int color) {
 
 void draw_text(unsigned int *vram, int x, int y, const char *str, unsigned int color) {
     int cur_x = x;
-    while (*str) {
-        draw_char(vram, cur_x, y, *str, color);
+    const unsigned char *s = (const unsigned char *)str;
+    while (*s) {
+        draw_char(vram, cur_x, y, utf8_next(&s), color);
         cur_x += 8;
-        str++;
     }
+}
+
+void draw_text_centered(unsigned int *vram, int center_x, int y, const char *str, unsigned int color) {
+    draw_text(vram, center_x - (text_len(str) * 8) / 2, y, str, color);
 }
 
 void draw_rect_solid(unsigned int *vram, int x, int y, int w, int h, unsigned int color) {
@@ -359,7 +610,7 @@ void draw_image_scaled(unsigned int *vram, const TextureImage *img, int dst_x, i
         draw_rect_solid(vram, dst_x, dst_y + dst_h - 1, dst_w, 1, 0xFF2A2A2A);
         draw_rect_solid(vram, dst_x, dst_y, 1, dst_h, 0xFF2A2A2A);
         draw_rect_solid(vram, dst_x + dst_w - 1, dst_y, 1, dst_h, 0xFF2A2A2A);
-        draw_text(vram, dst_x + (dst_w - 64) / 2, dst_y + dst_h / 2 - 4, "NO COVER", 0xFF555555);
+        draw_text(vram, dst_x + (dst_w - 64) / 2, dst_y + dst_h / 2 - 4, T(STR_NO_COVER), 0xFF555555);
         return;
     }
 
@@ -569,6 +820,32 @@ void save_current_progress(void) {
         sceIoWrite(fd, out_buf, strlen(out_buf));
         sceIoClose(fd);
     }
+}
+
+void load_settings(void) {
+    SceUID fd = sceIoOpen(settings_path, PSP_O_RDONLY, 0777);
+    if (fd < 0) return;
+
+    char buf[64];
+    int bytes_read = sceIoRead(fd, buf, sizeof(buf) - 1);
+    sceIoClose(fd);
+    if (bytes_read <= 0) return;
+    buf[bytes_read] = '\0';
+
+    int lang = 0;
+    if (sscanf(buf, "LANG=%d", &lang) == 1) {
+        if (lang >= 0 && lang < LANG_COUNT) config.language = (Language)lang;
+    }
+}
+
+void save_settings(void) {
+    SceUID fd = sceIoOpen(settings_path, PSP_O_WRONLY | PSP_O_CREAT | PSP_O_TRUNC, 0777);
+    if (fd < 0) return;
+
+    char buf[64];
+    int n = snprintf(buf, sizeof(buf), "LANG=%d\n", (int)config.language);
+    if (n > 0) sceIoWrite(fd, buf, n);
+    sceIoClose(fd);
 }
 
 int exit_callback(int arg1, int arg2, void *common) {
@@ -1075,7 +1352,7 @@ void draw_snes_statusbar(unsigned int *vram, const char *title) {
 }
 
 void render_help_modal(unsigned int *vram) {
-    int modal_w = 390;
+    int modal_w = 460;
     int modal_h = 200;
     int modal_x = (SCREEN_WIDTH - modal_w) / 2;
     int modal_y = (SCREEN_HEIGHT - modal_h) / 2;
@@ -1087,27 +1364,27 @@ void render_help_modal(unsigned int *vram) {
     draw_rect_solid(vram, modal_x, modal_y, 2, modal_h, 0xFF333333);
     draw_rect_solid(vram, modal_x + modal_w - 2, modal_y, 2, modal_h, 0xFF333333);
 
-    draw_text(vram, modal_x + 135, modal_y + 12, "COMMANDS GUIDE", 0xFFFFFFFF);
+    draw_text_centered(vram, modal_x + modal_w / 2, modal_y + 12, T(STR_HELP_TITLE), 0xFFFFFFFF);
     draw_rect_solid(vram, modal_x + 20, modal_y + 26, modal_w - 40, 1, 0xFF333333);
 
-    draw_text(vram, modal_x + 24, modal_y + 38,  "ANALOG STICK    : 2D Pan (Zoom) / Smooth Scroll", 0xFFDDDDDD);
-    draw_text(vram, modal_x + 24, modal_y + 56,  "D-PAD UP/DOWN   : Fast scroll up/down", 0xFFDDDDDD);
-    draw_text(vram, modal_x + 24, modal_y + 74,  "L / R TRIGGERS  : Prev / Next page", 0xFFDDDDDD);
+    draw_text(vram, modal_x + 24, modal_y + 38,  T(STR_HELP_ANALOG), 0xFFDDDDDD);
+    draw_text(vram, modal_x + 24, modal_y + 56,  T(STR_HELP_DPAD), 0xFFDDDDDD);
+    draw_text(vram, modal_x + 24, modal_y + 74,  T(STR_HELP_TRIGGERS), 0xFFDDDDDD);
     draw_ps_glyph(vram, modal_x + 24, modal_y + 92, 'S');
-    draw_text(vram, modal_x + 36, modal_y + 92,  "Toggle Magnifier Lens", 0xFFFFFFFF);
+    draw_text(vram, modal_x + 36, modal_y + 92,  T(STR_HELP_MAGNIFIER), 0xFFFFFFFF);
     draw_ps_glyph(vram, modal_x + 24, modal_y + 110, 'O');
-    draw_text(vram, modal_x + 36, modal_y + 110, "Switch View Mode", 0xFFFFFFFF);
+    draw_text(vram, modal_x + 36, modal_y + 110, T(STR_HELP_VIEWMODE), 0xFFFFFFFF);
     draw_ps_glyph(vram, modal_x + 24, modal_y + 128, 'T');
-    draw_text(vram, modal_x + 36, modal_y + 128, "Close Manga", 0xFFFFFFFF);
-    draw_text(vram, modal_x + 24, modal_y + 146, "START           : Settings (Auto-Crop, etc)", 0xFFFFFFFF);
-    draw_text(vram, modal_x + 24, modal_y + 164, "SELECT          : Toggle this Help", 0xFFFFFFFF);
+    draw_text(vram, modal_x + 36, modal_y + 128, T(STR_HELP_CLOSE), 0xFFFFFFFF);
+    draw_text(vram, modal_x + 24, modal_y + 146, T(STR_HELP_START), 0xFFFFFFFF);
+    draw_text(vram, modal_x + 24, modal_y + 164, T(STR_HELP_SELECT), 0xFFFFFFFF);
 
-    draw_text(vram, modal_x + 100, modal_y + 182, "Press SELECT to close", 0xFFAAAAAA);
+    draw_text_centered(vram, modal_x + modal_w / 2, modal_y + 182, T(STR_HELP_FOOTER), 0xFFAAAAAA);
 }
 
 void render_settings_modal(unsigned int *vram) {
-    int modal_w = 350;
-    int modal_h = 175;
+    int modal_w = 440;
+    int modal_h = 197;
     int modal_x = (SCREEN_WIDTH - modal_w) / 2;
     int modal_y = (SCREEN_HEIGHT - modal_h) / 2;
 
@@ -1118,45 +1395,59 @@ void render_settings_modal(unsigned int *vram) {
     draw_rect_solid(vram, modal_x, modal_y, 2, modal_h, 0xFF333333);
     draw_rect_solid(vram, modal_x + modal_w - 2, modal_y, 2, modal_h, 0xFF333333);
 
-    draw_text(vram, modal_x + 120, modal_y + 14, "SETTINGS MENU", 0xFFFFFFFF);
+    draw_text_centered(vram, modal_x + modal_w / 2, modal_y + 14, T(STR_SETTINGS_TITLE), 0xFFFFFFFF);
     draw_rect_solid(vram, modal_x + 20, modal_y + 28, modal_w - 40, 1, 0xFF333333);
 
-    const char *view_str = (config.view_mode == VIEW_FIT_WIDTH) ? "Fit Width" :
-                           (config.view_mode == VIEW_FIT_SCREEN) ? "Fit Screen" : "Rotate 90";
+    const char *values[SETTINGS_ITEM_COUNT];
+    values[0] = (config.view_mode == VIEW_FIT_WIDTH)  ? T(STR_FIT_WIDTH) :
+                (config.view_mode == VIEW_FIT_SCREEN) ? T(STR_FIT_SCREEN) : T(STR_ROTATE_90);
+    values[1] = (config.bg_mode == BG_AUTO)        ? T(STR_BG_AUTO) :
+                (config.bg_mode == BG_FORCE_BLACK) ? T(STR_BG_BLACK) : T(STR_BG_WHITE);
+    values[2] = (config.read_direction == READ_MANGA_RTL) ? T(STR_DIR_MANGA) : T(STR_DIR_WESTERN);
+    values[3] = config.auto_crop ? T(STR_CROP_ON) : T(STR_CROP_OFF);
+    values[4] = T(STR_LANG_NAME);
 
-    const char *bg_str = (config.bg_mode == BG_AUTO) ? "Auto Detect" :
-                         (config.bg_mode == BG_FORCE_BLACK) ? "Force Black" : "Force White";
+    const char *labels[SETTINGS_ITEM_COUNT] = {
+        T(STR_SET_VIEWMODE), T(STR_SET_BACKGROUND), T(STR_SET_DIRECTION),
+        T(STR_SET_AUTOCROP), T(STR_SET_LANGUAGE)
+    };
 
-    const char *dir_str = (config.read_direction == READ_MANGA_RTL) ? "Manga (R->L)" : "Western (L->R)";
-    const char *crop_str = config.auto_crop ? "Enabled (Cut Margin)" : "Disabled (Full Scans)";
+    /* Value column sits past the longest label in the active language,
+       so EN and pt-BR both stay aligned without padded format strings. */
+    int label_cols = 0;
+    for (int i = 0; i < SETTINGS_ITEM_COUNT; i++) {
+        int n = text_len(labels[i]);
+        if (n > label_cols) label_cols = n;
+    }
+
+    int label_x = modal_x + 20 + 24;
+    int value_x = label_x + (label_cols + 2) * 8;
 
     char buf[128];
+    for (int i = 0; i < SETTINGS_ITEM_COUNT; i++) {
+        int y = modal_y + 44 + i * 22;
+        int selected = (settings_cursor == i);
+        unsigned int color = selected ? (i == 0 ? 0xFFFFFFFF : 0xFF00FFFF) : 0xFF888888;
 
-    snprintf(buf, sizeof(buf), "%s View Mode:   <%s>", (settings_cursor == 0 ? "->" : "  "), view_str);
-    draw_text(vram, modal_x + 20, modal_y + 44, buf, (settings_cursor == 0 ? 0xFFFFFFFF : 0xFF888888));
+        if (selected) draw_text(vram, modal_x + 20, y, "->", color);
+        draw_text(vram, label_x, y, labels[i], color);
+        snprintf(buf, sizeof(buf), "<%s>", values[i]);
+        draw_text(vram, value_x, y, buf, color);
+    }
 
-    snprintf(buf, sizeof(buf), "%s Background:  <%s>", (settings_cursor == 1 ? "->" : "  "), bg_str);
-    draw_text(vram, modal_x + 20, modal_y + 66, buf, (settings_cursor == 1 ? 0xFF00FFFF : 0xFF888888));
-
-    snprintf(buf, sizeof(buf), "%s Direction:   <%s>", (settings_cursor == 2 ? "->" : "  "), dir_str);
-    draw_text(vram, modal_x + 20, modal_y + 88, buf, (settings_cursor == 2 ? 0xFF00FFFF : 0xFF888888));
-
-    snprintf(buf, sizeof(buf), "%s Auto-Crop:   <%s>", (settings_cursor == 3 ? "->" : "  "), crop_str);
-    draw_text(vram, modal_x + 20, modal_y + 110, buf, (settings_cursor == 3 ? 0xFF00FFFF : 0xFF888888));
-
-    draw_text(vram, modal_x + 40, modal_y + 148, "[LEFT/RIGHT] Change  |  [START] Save", 0xFFAAAAAA);
+    draw_text_centered(vram, modal_x + modal_w / 2, modal_y + 170, T(STR_SETTINGS_FOOTER), 0xFFAAAAAA);
 }
 
 void render_library_screen(unsigned int *vram) {
     memset(vram, 0, BUFFER_SIZE);
 
-    draw_snes_statusbar(vram, "[MangaReader] - Library");
+    draw_snes_statusbar(vram, T(STR_TITLE_LIBRARY));
 
     if (series_count == 0) {
         char err_str[MAX_PATH_LEN + 32];
-        snprintf(err_str, sizeof(err_str), "No mangas in: %s", mangas_dir);
+        snprintf(err_str, sizeof(err_str), T(STR_NO_MANGAS), mangas_dir);
         draw_text(vram, 20, 110, err_str, 0xFF888888);
-        draw_text(vram, 20, 130, "Put folders inside with .cbz files", 0xFF666666);
+        draw_text(vram, 20, 130, T(STR_NO_MANGAS_HINT), 0xFF666666);
     } else if (lib_view == LIB_VIEW_GRID) {
         int thumb_w = THUMB_WIDTH;
         int thumb_h = THUMB_HEIGHT;
@@ -1218,22 +1509,22 @@ void render_library_screen(unsigned int *vram) {
     draw_rect_solid(vram, 0, SCREEN_HEIGHT - 16, SCREEN_WIDTH, 1, 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 8, SCREEN_HEIGHT - 12, 'X');
-    draw_text(vram, 20, SCREEN_HEIGHT - 12, "Open", 0xFFFFFFFF);
+    draw_text(vram, 20, SCREEN_HEIGHT - 12, T(STR_OPEN), 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 74, SCREEN_HEIGHT - 12, 'S');
-    draw_text(vram, 86, SCREEN_HEIGHT - 12, "View", 0xFFFFFFFF);
+    draw_text(vram, 86, SCREEN_HEIGHT - 12, T(STR_VIEW), 0xFFFFFFFF);
 
     draw_text(vram, 140, SCREEN_HEIGHT - 12, "SELECT", 0xFFFFFFFF);
-    draw_text(vram, 192, SCREEN_HEIGHT - 12, "Scan", 0xFFFFFFFF);
+    draw_text(vram, 192, SCREEN_HEIGHT - 12, T(STR_SCAN), 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 246, SCREEN_HEIGHT - 12, 'O');
-    draw_text(vram, 258, SCREEN_HEIGHT - 12, "Resume", 0xFFFFFFFF);
+    draw_text(vram, 258, SCREEN_HEIGHT - 12, T(STR_RESUME), 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 340, SCREEN_HEIGHT - 12, 'U');
     draw_ps_glyph(vram, 349, SCREEN_HEIGHT - 12, 'D');
     draw_ps_glyph(vram, 358, SCREEN_HEIGHT - 12, 'L');
     draw_ps_glyph(vram, 367, SCREEN_HEIGHT - 12, 'R');
-    draw_text(vram, 378, SCREEN_HEIGHT - 12, "Browse", 0xFFFFFFFF);
+    draw_text(vram, 378, SCREEN_HEIGHT - 12, T(STR_BROWSE), 0xFFFFFFFF);
 }
 
 void render_series_detail_screen(unsigned int *vram) {
@@ -1242,7 +1533,7 @@ void render_series_detail_screen(unsigned int *vram) {
     MangaSeries *s = &library[lib_selected_index];
 
     char title_buf[128];
-    snprintf(title_buf, sizeof(title_buf), "[MangaReader] - %s", s->name);
+    snprintf(title_buf, sizeof(title_buf), "[Tsundoku] - %s", s->name);
     draw_snes_statusbar(vram, title_buf);
 
     int cover_w = 120;
@@ -1287,14 +1578,14 @@ void render_series_detail_screen(unsigned int *vram) {
     draw_rect_solid(vram, 0, SCREEN_HEIGHT - 16, SCREEN_WIDTH, 1, 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 8, SCREEN_HEIGHT - 12, 'X');
-    draw_text(vram, 20, SCREEN_HEIGHT - 12, "Read Volume", 0xFFFFFFFF);
+    draw_text(vram, 20, SCREEN_HEIGHT - 12, T(STR_READ_VOLUME), 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 140, SCREEN_HEIGHT - 12, 'T');
-    draw_text(vram, 152, SCREEN_HEIGHT - 12, "Parent dir", 0xFFFFFFFF);
+    draw_text(vram, 152, SCREEN_HEIGHT - 12, T(STR_PARENT_DIR), 0xFFFFFFFF);
 
     draw_ps_glyph(vram, 340, SCREEN_HEIGHT - 12, 'U');
     draw_ps_glyph(vram, 349, SCREEN_HEIGHT - 12, 'D');
-    draw_text(vram, 360, SCREEN_HEIGHT - 12, "Browse", 0xFFFFFFFF);
+    draw_text(vram, 360, SCREEN_HEIGHT - 12, T(STR_BROWSE), 0xFFFFFFFF);
 }
 
 void render_reader_screen(unsigned int *vram) {
@@ -1493,16 +1784,19 @@ int main(int argc, char *argv[]) {
     snprintf(mangas_dir, sizeof(mangas_dir), "%s/mangas", base_dir);
     snprintf(cache_dir, sizeof(cache_dir), "%s/.thumbs", base_dir);
     snprintf(bookmarks_path, sizeof(bookmarks_path), "%s/bookmarks.dat", base_dir);
+    snprintf(settings_path, sizeof(settings_path), "%s/settings.dat", base_dir);
 
     SceUID test_dfd = sceIoDopen(mangas_dir);
     if (test_dfd < 0) {
         snprintf(mangas_dir, sizeof(mangas_dir), "./mangas");
         snprintf(cache_dir, sizeof(cache_dir), "./.thumbs");
         snprintf(bookmarks_path, sizeof(bookmarks_path), "./bookmarks.dat");
+        snprintf(settings_path, sizeof(settings_path), "./settings.dat");
     } else {
         sceIoDclose(test_dfd);
     }
 
+    load_settings();
     load_last_read_target();
     scan_mangas_library(mangas_dir);
 
@@ -1607,11 +1901,11 @@ int main(int argc, char *argv[]) {
 
             if (show_settings_modal) {
                 if (pressed & PSP_CTRL_DOWN) {
-                    settings_cursor = (settings_cursor + 1) % 4;
+                    settings_cursor = (settings_cursor + 1) % SETTINGS_ITEM_COUNT;
                     needs_redraw = 1;
                 }
                 if (pressed & PSP_CTRL_UP) {
-                    settings_cursor = (settings_cursor - 1 + 4) % 4;
+                    settings_cursor = (settings_cursor - 1 + SETTINGS_ITEM_COUNT) % SETTINGS_ITEM_COUNT;
                     needs_redraw = 1;
                 }
                 if ((pressed & PSP_CTRL_RIGHT) || (pressed & PSP_CTRL_CROSS)) {
@@ -1622,6 +1916,10 @@ int main(int argc, char *argv[]) {
                     else if (settings_cursor == 1) config.bg_mode = (config.bg_mode + 1) % 3;
                     else if (settings_cursor == 2) config.read_direction = (config.read_direction + 1) % 2;
                     else if (settings_cursor == 3) config.auto_crop = !config.auto_crop;
+                    else if (settings_cursor == 4) {
+                        config.language = (config.language + 1) % LANG_COUNT;
+                        save_settings();
+                    }
                     needs_redraw = 1;
                 }
                 if (pressed & PSP_CTRL_LEFT) {
@@ -1632,6 +1930,10 @@ int main(int argc, char *argv[]) {
                     else if (settings_cursor == 1) config.bg_mode = (config.bg_mode - 1 + 3) % 3;
                     else if (settings_cursor == 2) config.read_direction = (config.read_direction - 1 + 2) % 2;
                     else if (settings_cursor == 3) config.auto_crop = !config.auto_crop;
+                    else if (settings_cursor == 4) {
+                        config.language = (config.language - 1 + LANG_COUNT) % LANG_COUNT;
+                        save_settings();
+                    }
                     needs_redraw = 1;
                 }
                 if (pressed & PSP_CTRL_CIRCLE) {
