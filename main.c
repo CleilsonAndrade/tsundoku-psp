@@ -585,7 +585,11 @@ int callback_thread(SceSize args, void *argp) {
 }
 
 void setup_callbacks(void) {
-    int thid = sceKernelCreateThread("update_thread", callback_thread, 0x11, 0xFA0, 0, 0);
+    /* exit_callback() runs on this thread and calls save_current_progress(),
+       whose locals (2048 + 2048 + 544 + 128) come to ~4.8KB. The original
+       0xFA0 stack is 4KB, so pressing HOME overflowed it inside a system
+       callback: survivable on a PSP-3000, powers off a PSP-1000. */
+    int thid = sceKernelCreateThread("update_thread", callback_thread, 0x11, 0x4000, 0, 0);
     if (thid >= 0) {
         sceKernelStartThread(thid, 0, 0);
     }
